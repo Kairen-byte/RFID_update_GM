@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обновление срока годности</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary-color), var(--dark-color));
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #bdc3c7;
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid var(--secondary-color);
+            display: none;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .result-content {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .info-box {
+            background-color: #e8f4fd;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+        }
+        
+        .info-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 600px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Обновление срока годности</h1>
+            <div class="subtitle">Расширенный инструмент для обновления серийных номеров компонентов</div>
+        </header>
+        
+        <div class="content">
+            <div class="info-box">
+                <div class="info-title">Информация</div>
+                <p>Этот инструмент позволяет обновить срок годности компонентов, добавляя указанное количество месяцев к текущей дате производства.</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="objectType">Выберите объект:</label>
+                <select id="objectType">
+                    <option value="reagent">Картридж</option>
+                    <option value="buffer">Буфер</option>
+                    <option value="flowCell">Flow Cell</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="expiryOption">Выберите, насколько просрочен ваш компонент (укажите количество месяцев):</label>
+                <select id="expiryOption">
+                    <option value="1">1 месяц</option>
+                    <option value="2">2 месяца</option>
+                    <option value="3">3 месяца</option>
+                    <option value="4">4 месяца</option>
+                    <option value="5">5 месяцев</option>
+                    <option value="6">6 месяцев</option>
+                    <option value="7">7 месяцев</option>
+                    <option value="8">8 месяцев</option>
+                    <option value="9">9 месяцев</option>
+                    <option value="10">10 месяцев</option>
+                    <option value="11">11 месяцев</option>
+                    <option value="12">12 месяцев</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="serialNumber">Введите серийный номер (SN):</label>
+                <input type="text" id="serialNumber" placeholder="Пример: 4P4HQ4D9BR01A0GX3001S">
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="updateExpiry()">Обновить срок годности</button>
+                <button class="btn-secondary" onclick="clearForm()">Очистить форму</button>
+            </div>
+            
+            <div class="result" id="result">
+                <div class="result-title">Обновленный серийный номер:</div>
+                <div class="result-content" id="updatedSN"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Инструмент для работы с серийными номерами компонентов | Версия 3.0</p>
+        </footer>
+    </div>
+
+    <script>
+        // Функция для обновления срока годности
+        function updateExpiry() {
+            const objectType = document.getElementById("objectType").value;
+            const serialNumber = document.getElementById("serialNumber").value.trim();
+            const expiryOption = parseInt(document.getElementById("expiryOption").value, 10);
+            let updatedSN = "";
+            
+            // Проверка на пустой серийный номер
+            if (!serialNumber) {
+                showResult("Ошибка: введите серийный номер.");
+                return;
+            }
+
+            if (objectType === "reagent" || objectType === "buffer") {
+                // Для реагентов и буферов
+                updatedSN = updateReagentBufferSN(serialNumber, expiryOption);
+            } else if (objectType === "flowCell") {
+                // Для ячейки
+                updatedSN = updateFlowCellSN(serialNumber, expiryOption);
+            }
+
+            // Вывод результата
+            if (updatedSN) {
+                showResult(updatedSN);
+            } else {
+                showResult("Ошибка: неверный формат SN.");
+            }
+        }
+        
+        // Функция для отображения результата
+        function showResult(result) {
+            const resultElement = document.getElementById("result");
+            const updatedSNElement = document.getElementById("updatedSN");
+            
+            updatedSNElement.textContent = result;
+            resultElement.style.display = "block";
+        }
+
+        // Функция для очистки формы
+        function clearForm() {
+            document.getElementById("serialNumber").value = "";
+            document.getElementById("result").style.display = "none";
+        }
+
+        // Функция для обновления SN реагентов и буферов
+        function updateReagentBufferSN(sn, monthsToAdd) {
+            if (sn.length < 5) return null;
+
+            const yearChar = sn[2]; // Третий символ (год)
+            const monthChar = sn[3]; // Четвертый символ (месяц)
+            const dayChar = sn[4]; // Пятый символ (день)
+
+            // Преобразуем символы в дату
+            const year = getYearFromChar(yearChar);
+            const month = getMonthFromChar(monthChar);
+            const day = getDayFromChar(dayChar);
+
+            if (year === null || month === null || day === null) return null;
+
+            // Прибавляем выбранное количество месяцев и 1 день
+            let newMonth = month + monthsToAdd;
+            let newYear = year;
+            while (newMonth > 12) {
+                newMonth -= 12;
+                newYear += 1;
+            }
+            let newDay = day + 1; // Прибавляем 1 день
+
+            // Проверяем, не превышает ли день максимальное значение для месяца
+            const daysInMonth = new Date(newYear, newMonth, 0).getDate();
+            if (newDay > daysInMonth) {
+                newDay = 1; // Если день превышает, устанавливаем 1 число следующего месяца
+                newMonth += 1;
+                if (newMonth > 12) {
+                    newMonth = 1;
+                    newYear += 1;
+                }
+            }
+
+            // Преобразуем новую дату обратно в символы
+            const newYearChar = getCharFromYear(newYear);
+            const newMonthChar = getCharFromMonth(newMonth);
+            const newDayChar = getCharFromDay(newDay);
+
+            if (newYearChar === null || newMonthChar === null || newDayChar === null) return null;
+
+            // Собираем новый SN
+            return sn.substring(0, 2) + newYearChar + newMonthChar + newDayChar + sn.substring(5);
+        }
+
+        // Функция для обновления SN ячейки
+        function updateFlowCellSN(sn, monthsToAdd) {
+            if (sn.length < 8) return null;
+
+            const datePart = sn.substring(2, 8); // Символы с 3 по 8 (дата производства)
+            const year = parseInt(datePart.substring(0, 2), 10) + 2000; // Год
+            const month = parseInt(datePart.substring(2, 4)); // Месяц
+            const day = parseInt(datePart.substring(4, 6)); // День
+
+            // Прибавляем выбранное количество месяцев и 1 день
+            let newMonth = month + monthsToAdd;
+            let newYear = year;
+            while (newMonth > 12) {
+                newMonth -= 12;
+                newYear += 1;
+            }
+            let newDay = day + 1; // Прибавляем 1 день
+
+            // Проверяем, не превышает ли день максимальное значение для месяца
+            const daysInMonth = new Date(newYear, newMonth, 0).getDate();
+            if (newDay > daysInMonth) {
+                newDay = 1; // Если день превышает, устанавливаем 1 число следующего месяца
+                newMonth += 1;
+                if (newMonth > 12) {
+                    newMonth = 1;
+                    newYear += 1;
+                }
+            }
+
+            // Форматируем новую дату
+            const newDatePart = 
+                String(newYear).slice(-2).padStart(2, "0") + 
+                String(newMonth).padStart(2, "0") + 
+                String(newDay).padStart(2, "0");
+
+            // Собираем новый SN
+            return sn.substring(0, 2) + newDatePart + sn.substring(8);
+        }
+
+        // Вспомогательные функции для преобразования символов в даты и обратно
+        function getYearFromChar(char) {
+            const code = char.charCodeAt(0);
+            if (code >= 48 && code <= 57) return 2020 + (code - 48); // 0-9 -> 2020-2029
+            if (code >= 65 && code <= 90) return 2030 + (code - 65); // A-Z -> 2030-2055
+            if (code >= 97 && code <= 122) return 2056 + (code - 97); // a-z -> 2056-2267
+            return null;
+        }
+
+        function getCharFromYear(year) {
+            if (year < 2020 || year > 2267) return null;
+            if (year <= 2029) return String.fromCharCode(48 + (year - 2020)); // 0-9
+            if (year <= 2055) return String.fromCharCode(65 + (year - 2030)); // A-Z
+            return String.fromCharCode(97 + (year - 2056)); // a-z
+        }
+
+        function getMonthFromChar(char) {
+            const code = char.charCodeAt(0);
+            if (code >= 65 && code <= 76) return code - 64; // A-L -> 1-12
+            return null;
+        }
+
+        function getCharFromMonth(month) {
+            if (month < 1 || month > 12) return null;
+            return String.fromCharCode(64 + month); // 1-12 -> A-L
+        }
+
+        function getDayFromChar(char) {
+            const code = char.charCodeAt(0);
+            if (code >= 48 && code <= 57) return code - 47; // 0-9 -> 1-10
+            if (code >= 65 && code <= 90) return 11 + (code - 65); // A-Z -> 11-36
+            if (code >= 97 && code <= 122) return 37 + (code - 97); // a-z -> 37-62
+            return null;
+        }
+
+        function getCharFromDay(day) {
+            if (day < 1 || day > 62) return null;
+            if (day <= 10) return String.fromCharCode(47 + day); // 1-10 -> 0-9
+            if (day <= 36) return String.fromCharCode(64 + (day - 10)); // 11-36 -> A-Z
+            return String.fromCharCode(96 + (day - 36)); // 37-62 -> a-z
+        }
+    </script>
+</body>
+</html>
